@@ -1,0 +1,28 @@
+{
+  "batch_01": {
+    "customers": 300,
+    "products": 60,
+    "source_orders": 1000,
+    "source_order_items": 2538,
+    "source_payments": 915,
+    "completed_paid_orders": 853,
+    "fact_sales_rows": 2173,
+    "fact_net_revenue": "1377037.23",
+    "customer_summary_rows": 280,
+    "daily_sales_rows": 280,
+    "monthly_category_sales_rows": 50
+  },
+  "batch_01_plus_batch_02": {
+    "customers": 300,
+    "products": 60,
+    "source_orders": 1200,
+    "source_order_items": 3039,
+    "source_payments": 1095,
+    "completed_paid_orders": 1021,
+    "fact_sales_rows": 2588,
+    "fact_net_revenue": "1649642.13",
+    "customer_summary_rows": 287,
+    "daily_sales_rows": 289,
+    "monthly_category_sales_rows": 50
+  }
+}
