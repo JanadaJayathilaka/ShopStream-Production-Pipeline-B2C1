@@ -73,7 +73,7 @@ def sanitize_run_id(run_id: str) -> str:
 class WebHDFSClient:
     """Lightweight Hadoop 2.6 WebHDFS REST client using requests."""
 
-    def __init__(self, host: str, port: int, user: str, timeout: int = 30) -> None:
+    def __init__(self, host: str, port: int, user: str, timeout: int = 120) -> None:
         self.base_url = f"http://{host}:{port}/webhdfs/v1"
         self.user = user
         self.timeout = timeout
@@ -142,7 +142,10 @@ class WebHDFSClient:
             put_resp = requests.put(
                 upload_url,
                 data=data,
-                headers={"Content-Type": "application/octet-stream"},
+                headers={
+                    "Content-Type": "application/octet-stream",
+                    "Connection": "close",
+                },
                 timeout=self.timeout,
             )
             if put_resp.status_code not in (200, 201):
