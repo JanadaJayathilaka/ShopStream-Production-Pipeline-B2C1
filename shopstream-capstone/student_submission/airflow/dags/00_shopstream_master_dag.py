@@ -58,8 +58,54 @@ with DAG(
         allowed_states=["success"],
     )
 
+    trigger_04_gold = TriggerDagRunOperator(
+        task_id="trigger_04_hive_gold",
+        trigger_dag_id="shopstream_04_hive_gold",
+        wait_for_completion=True,
+        poke_interval=5,
+        failed_states=["failed"],
+        allowed_states=["success"],
+    )
+
+    trigger_05_marts = TriggerDagRunOperator(
+        task_id="trigger_05_hive_marts",
+        trigger_dag_id="shopstream_05_hive_marts",
+        wait_for_completion=True,
+        poke_interval=5,
+        failed_states=["failed"],
+        allowed_states=["success"],
+    )
+
+    trigger_06_hbase = TriggerDagRunOperator(
+        task_id="trigger_06_hbase_bulkload",
+        trigger_dag_id="shopstream_06_hbase_bulkload",
+        wait_for_completion=True,
+        poke_interval=5,
+        failed_states=["failed"],
+        allowed_states=["success"],
+    )
+
+    trigger_07_api = TriggerDagRunOperator(
+        task_id="trigger_07_api_verify",
+        trigger_dag_id="shopstream_07_api_verify",
+        wait_for_completion=True,
+        poke_interval=5,
+        failed_states=["failed"],
+        allowed_states=["success"],
+    )
+
     end = EmptyOperator(
         task_id="end"
     )
 
-    start >> trigger_01_extract >> trigger_02_bronze >> trigger_03_silver >> end
+    (
+        start
+        >> trigger_01_extract
+        >> trigger_02_bronze
+        >> trigger_03_silver
+        >> trigger_04_gold
+        >> trigger_05_marts
+        >> trigger_06_hbase
+        >> trigger_07_api
+        >> end
+    )

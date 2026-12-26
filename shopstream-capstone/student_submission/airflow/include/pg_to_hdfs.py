@@ -182,7 +182,7 @@ class DockerHDFSClient:
     def __init__(
         self,
         container: str = "bigdata-learning-cluster-client-1",
-        timeout: int = 120,
+        timeout: int = 300,
     ) -> None:
         self.container = container
         self.timeout = timeout
