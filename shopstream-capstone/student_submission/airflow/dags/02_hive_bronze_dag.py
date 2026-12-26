@@ -19,7 +19,7 @@ from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk.bases.hook import BaseHook
 
 from hive_runner import run_hive_script, verify_bronze_reconciliation
-from pg_to_hdfs import WebHDFSClient
+from pg_to_hdfs import DockerHDFSClient
 
 
 # --------------------------------------------------------------------
@@ -27,8 +27,9 @@ from pg_to_hdfs import WebHDFSClient
 # --------------------------------------------------------------------
 
 PG_CONN = "shopstream_postgres"
-HDFS_CONN = "cloudera_webhdfs"
-SSH_CONN = "cloudera_ssh"
+HADOOP_CLIENT_CONTAINER = "bigdata-learning-cluster-client-1"
+HIVE_SERVER_CONTAINER = "bigdata-learning-cluster-hive-server-1"
+HIVE_USER = "hive"
 
 BRONZE_SQL_SCRIPT = "hive_queries/01_bronze_load.sql"
 
@@ -49,21 +50,13 @@ def get_pg_params():
 
 
 def get_hdfs_client():
-    conn = BaseHook.get_connection(HDFS_CONN)
-    return WebHDFSClient(
-        host=conn.host or "quickstart.cloudera",
-        port=int(conn.port or 50070),
-        user=conn.login or "cloudera",
-    )
+    return DockerHDFSClient(container=HADOOP_CLIENT_CONTAINER)
 
 
-def get_ssh_params():
-    conn = BaseHook.get_connection(SSH_CONN)
+def get_hive_params():
     return {
-        "host": conn.host or "quickstart.cloudera",
-        "port": int(conn.port or 22),
-        "user": conn.login or "cloudera",
-        "password": conn.password or "cloudera",
+        "container": HIVE_SERVER_CONTAINER,
+        "user": HIVE_USER,
     }
 
 
@@ -73,7 +66,7 @@ def get_ssh_params():
 
 def run_load_bronze(script_rel_path: str):
     result = run_hive_script(
-        ssh_params=get_ssh_params(),
+        hive_params=get_hive_params(),
         script_rel_path=script_rel_path,
     )
     print(f"Completed {script_rel_path} in {result['duration_sec']}s")
@@ -84,7 +77,7 @@ def run_verify_bronze(**context):
     report = verify_bronze_reconciliation(
         pg_params=get_pg_params(),
         hdfs_client=get_hdfs_client(),
-        ssh_params=get_ssh_params(),
+        ssh_params=get_hive_params(),
         run_id=context["run_id"],
         log_dir=LOG_DIR,
     )

@@ -25,7 +25,8 @@ from hive_runner import run_hive_script, verify_silver_reconciliation
 # Configuration
 # --------------------------------------------------------------------
 
-SSH_CONN = "cloudera_ssh"
+HIVE_SERVER_CONTAINER = "bigdata-learning-cluster-hive-server-1"
+HIVE_USER = "hive"
 
 SILVER_SQL_SCRIPT = "hive_queries/02_silver_transform.sql"
 
@@ -34,13 +35,10 @@ SILVER_SQL_SCRIPT = "hive_queries/02_silver_transform.sql"
 # Connection Helpers
 # --------------------------------------------------------------------
 
-def get_ssh_params():
-    conn = BaseHook.get_connection(SSH_CONN)
+def get_hive_params():
     return {
-        "host": conn.host or "quickstart.cloudera",
-        "port": int(conn.port or 22),
-        "user": conn.login or "cloudera",
-        "password": conn.password or "cloudera",
+        "container": HIVE_SERVER_CONTAINER,
+        "user": HIVE_USER,
     }
 
 
@@ -50,7 +48,7 @@ def get_ssh_params():
 
 def run_load_silver(script_rel_path: str):
     result = run_hive_script(
-        ssh_params=get_ssh_params(),
+        hive_params=get_hive_params(),
         script_rel_path=script_rel_path,
     )
     print(f"Completed {script_rel_path} in {result['duration_sec']}s")
@@ -59,7 +57,7 @@ def run_load_silver(script_rel_path: str):
 
 def run_verify_silver(**context):
     report = verify_silver_reconciliation(
-        ssh_params=get_ssh_params(),
+        ssh_params=get_hive_params(),
         run_id=context["run_id"],
         log_dir=LOG_DIR,
     )

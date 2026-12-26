@@ -20,8 +20,10 @@ from pg_to_hdfs import LANDING_ROOT, TABLE_SPECS, WebHDFSClient
 
 logger = logging.getLogger(__name__)
 
-REMOTE_CAPSTONE_DIR = "/home/cloudera/shopstream-capstone"
+REMOTE_CAPSTONE_DIR = "/workspace/shopstream-capstone"
+BEELINE_BIN = "/opt/hive/bin/beeline"
 BEELINE_URL = "jdbc:hive2://localhost:10000/default"
+DEFAULT_HIVE_CONTAINER = "bigdata-learning-cluster-hive-server-1"
 TABLES = [spec["table"] for spec in TABLE_SPECS]
 
 
@@ -29,62 +31,42 @@ def _sanitize_run_id(run_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", run_id).strip("_")
 
 
-def run_ssh_command(ssh_params: dict[str, Any], command: str, timeout: int = 600) -> str:
-    """Execute a command on Cloudera QuickStart VM via OpenSSH (supports legacy ssh-rsa)."""
-    fd, askpass_path = tempfile.mkstemp(prefix="shopstream_askpass_", suffix=".sh")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write("#!/bin/sh\nprintf '%s\\n' \"$SHOPSTREAM_SSH_PASS\"\n")
-        os.chmod(askpass_path, stat.S_IRWXU)
-
-        env = os.environ.copy()
-        env["SSH_ASKPASS"] = askpass_path
-        env["SSH_ASKPASS_REQUIRE"] = "force"
-        env["DISPLAY"] = ":0"
-        env["SHOPSTREAM_SSH_PASS"] = str(ssh_params["password"])
-
-        ssh_cmd = [
-            "ssh",
-            "-o", "HostKeyAlgorithms=+ssh-rsa",
-            "-o", "PubkeyAcceptedAlgorithms=+ssh-rsa",
-            "-o", "StrictHostKeyChecking=no",
-            "-o", "UserKnownHostsFile=/dev/null",
-            "-o", "PreferredAuthentications=password",
-            "-o", "PubkeyAuthentication=no",
-            "-o", "ConnectTimeout=30",
-            "-p", str(int(ssh_params["port"])),
-            f"{ssh_params['user']}@{ssh_params['host']}",
-            command,
-        ]
-        proc = subprocess.run(
-            ssh_cmd,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
+def run_hive_container_command(
+    hive_params: dict[str, Any],
+    command: str,
+    timeout: int = 900,
+) -> str:
+    """Execute a command inside the HiveServer2 Docker container via `docker exec`."""
+    container = hive_params.get("container", DEFAULT_HIVE_CONTAINER)
+    docker_cmd = ["docker", "exec", container, "bash", "-lc", command]
+    proc = subprocess.run(
+        docker_cmd,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"Docker Hive command failed (exit={proc.returncode}): {command}\n"
+            f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
         )
-        if proc.returncode != 0:
-            raise RuntimeError(
-                f"SSH command failed (exit={proc.returncode}): {command}\n"
-                f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
-            )
-        return proc.stdout
-    finally:
-        try:
-            os.unlink(askpass_path)
-        except OSError:
-            pass
+    return proc.stdout
 
 
-def run_hive_script(ssh_params: dict[str, Any], script_rel_path: str) -> dict[str, Any]:
-    """Run a Hive SQL file under ~/shopstream-capstone via Beeline."""
+def run_hive_script(hive_params: dict[str, Any], script_rel_path: str) -> dict[str, Any]:
+    """Run a Hive SQL file under /workspace/shopstream-capstone via Beeline."""
     t0 = time.monotonic()
     remote_sql = f"{REMOTE_CAPSTONE_DIR}/{script_rel_path}"
-    cmd = f"beeline -u '{BEELINE_URL}' -n cloudera -f '{remote_sql}'"
-    logger.info("Executing Hive script on Cloudera: %s", remote_sql)
-    run_ssh_command(ssh_params, cmd, timeout=900)
+    hive_user = hive_params.get("user", "hive")
+    cmd = f"{BEELINE_BIN} -u '{BEELINE_URL}' -n '{hive_user}' -f '{remote_sql}'"
+    logger.info(
+        "Executing Hive script in %s: %s",
+        hive_params.get("container", DEFAULT_HIVE_CONTAINER),
+        remote_sql,
+    )
+    run_hive_container_command(hive_params, cmd, timeout=900)
     duration = round(time.monotonic() - t0, 3)
     logger.info("Completed %s in %.3fs", script_rel_path, duration)
     return {
@@ -94,17 +76,18 @@ def run_hive_script(ssh_params: dict[str, Any], script_rel_path: str) -> dict[st
     }
 
 
-def get_hive_table_counts(ssh_params: dict[str, Any], database: str) -> dict[str, int]:
-    """Return {table: row_count} by querying each table sequentially (avoids YARN multi-stage deadlock)."""
+def get_hive_table_counts(hive_params: dict[str, Any], database: str) -> dict[str, int]:
+    """Return {table: row_count} by querying each table sequentially."""
+    hive_user = hive_params.get("user", "hive")
     seq_sql = " ".join(
         f"SELECT '{t}', COUNT(*) FROM {database}.{t};" for t in TABLES
     )
     cmd = (
-        f"beeline -u '{BEELINE_URL}' -n cloudera "
+        f"{BEELINE_BIN} -u '{BEELINE_URL}' -n '{hive_user}' "
         "--silent=true --showHeader=false --outputformat=csv2 "
         f"-e \"{seq_sql}\""
     )
-    output = run_ssh_command(ssh_params, cmd, timeout=900)
+    output = run_hive_container_command(hive_params, cmd, timeout=900)
     counts: dict[str, int] = {}
     for line in output.splitlines():
         parts = [p.strip() for p in line.split(",")]
@@ -197,19 +180,20 @@ def verify_bronze_reconciliation(
     return result
 
 
-def get_hive_silver_stats(ssh_params: dict[str, Any]) -> dict[str, dict[str, int]]:
+def get_hive_silver_stats(hive_params: dict[str, Any]) -> dict[str, dict[str, int]]:
     """Return {table: {rows, distinct_pks}} for all 5 shopstream_silver tables."""
+    hive_user = hive_params.get("user", "hive")
     seq_sql = " ".join(
         f"SELECT '{spec['table']}', COUNT(*), COUNT(DISTINCT {spec['pk']}) "
         f"FROM shopstream_silver.{spec['table']};"
         for spec in TABLE_SPECS
     )
     cmd = (
-        f"beeline -u '{BEELINE_URL}' -n cloudera "
+        f"{BEELINE_BIN} -u '{BEELINE_URL}' -n '{hive_user}' "
         "--silent=true --showHeader=false --outputformat=csv2 "
         f"-e \"{seq_sql}\""
     )
-    output = run_ssh_command(ssh_params, cmd, timeout=900)
+    output = run_hive_container_command(hive_params, cmd, timeout=900)
     stats: dict[str, dict[str, int]] = {}
     for line in output.splitlines():
         parts = [p.strip() for p in line.split(",")]
@@ -231,18 +215,19 @@ def get_hive_silver_stats(ssh_params: dict[str, Any]) -> dict[str, dict[str, int
 
 
 def get_hive_table_schemas(
-    ssh_params: dict[str, Any],
+    hive_params: dict[str, Any],
     database: str,
 ) -> dict[str, list[dict[str, str]]]:
     """Return column names and types for all 5 tables using DESCRIBE (metadata-only)."""
+    hive_user = hive_params.get("user", "hive")
     schemas: dict[str, list[dict[str, str]]] = {}
     for t in TABLES:
         cmd = (
-            f"beeline -u '{BEELINE_URL}' -n cloudera "
+            f"{BEELINE_BIN} -u '{BEELINE_URL}' -n '{hive_user}' "
             "--silent=true --showHeader=false --outputformat=csv2 "
             f"-e \"DESCRIBE {database}.{t};\""
         )
-        output = run_ssh_command(ssh_params, cmd, timeout=120)
+        output = run_hive_container_command(hive_params, cmd, timeout=120)
         cols: list[dict[str, str]] = []
         for line in output.splitlines():
             parts = [p.strip() for p in line.split(",")]

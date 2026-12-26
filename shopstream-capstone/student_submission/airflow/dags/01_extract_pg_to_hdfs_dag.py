@@ -19,7 +19,7 @@ from airflow.providers.standard.operators.python import PythonOperator
 from airflow.sdk.bases.hook import BaseHook
 
 from pg_to_hdfs import (
-    WebHDFSClient,
+    DockerHDFSClient,
     extract_snapshot_to_staging,
     validate_postgres_source,
     verify_and_publish_landing,
@@ -31,7 +31,7 @@ from pg_to_hdfs import (
 # --------------------------------------------------------------------
 
 PG_CONN = "shopstream_postgres"
-HDFS_CONN = "cloudera_webhdfs"
+HADOOP_CLIENT_CONTAINER = "bigdata-learning-cluster-client-1"
 
 
 # --------------------------------------------------------------------
@@ -50,12 +50,7 @@ def get_pg_params():
 
 
 def get_hdfs_client():
-    conn = BaseHook.get_connection(HDFS_CONN)
-    return WebHDFSClient(
-        host=conn.host or "quickstart.cloudera",
-        port=int(conn.port or 50070),
-        user=conn.login or "cloudera",
-    )
+    return DockerHDFSClient(container=HADOOP_CLIENT_CONTAINER)
 
 
 # --------------------------------------------------------------------

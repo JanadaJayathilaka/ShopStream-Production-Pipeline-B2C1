@@ -13,6 +13,7 @@ import io
 import json
 import logging
 import re
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -172,6 +173,82 @@ class WebHDFSClient:
         )
         resp.raise_for_status()
         text = resp.content.decode("utf-8")
+        return sum(1 for line in text.splitlines() if line.strip())
+
+
+class DockerHDFSClient:
+    """HDFS client that executes `hdfs dfs` inside the Hadoop client Docker container."""
+
+    def __init__(
+        self,
+        container: str = "bigdata-learning-cluster-client-1",
+        timeout: int = 120,
+    ) -> None:
+        self.container = container
+        self.timeout = timeout
+
+    def _run(
+        self,
+        hdfs_args: list[str],
+        input_bytes: bytes | None = None,
+        check: bool = True,
+    ) -> subprocess.CompletedProcess[bytes]:
+        cmd = ["docker", "exec"]
+        if input_bytes is not None:
+            cmd.append("-i")
+        cmd.extend([self.container, "hdfs", "dfs", *hdfs_args])
+        proc = subprocess.run(
+            cmd,
+            input=input_bytes,
+            capture_output=True,
+            timeout=self.timeout,
+            check=False,
+        )
+        if check and proc.returncode != 0:
+            raise RuntimeError(
+                f"HDFS command failed (exit={proc.returncode}): {' '.join(cmd)}\n"
+                f"STDERR:\n{proc.stderr.decode('utf-8', errors='replace')}\n"
+                f"STDOUT:\n{proc.stdout.decode('utf-8', errors='replace')}"
+            )
+        return proc
+
+    def mkdirs(self, hdfs_path: str) -> None:
+        self._run(["-mkdir", "-p", hdfs_path])
+
+    def delete(self, hdfs_path: str, recursive: bool = True) -> None:
+        flags = ["-rm", "-r", "-f", "-skipTrash"] if recursive else ["-rm", "-f", "-skipTrash"]
+        self._run([*flags, hdfs_path], check=False)
+
+    def rename(self, src_path: str, dst_path: str) -> None:
+        self._run(["-mv", src_path, dst_path])
+
+    def write_bytes(self, hdfs_path: str, data: bytes, overwrite: bool = True) -> None:
+        flags = ["-put", "-f", "-", hdfs_path] if overwrite else ["-put", "-", hdfs_path]
+        self._run(flags, input_bytes=data)
+
+    def list_status(self, hdfs_path: str) -> list[dict[str, Any]]:
+        proc = self._run(["-ls", hdfs_path])
+        entries: list[dict[str, Any]] = []
+        for line in proc.stdout.decode("utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line or line.startswith("Found "):
+                continue
+            parts = line.split()
+            if len(parts) < 8:
+                continue
+            perms = parts[0]
+            full_path = parts[-1]
+            entries.append(
+                {
+                    "type": "DIRECTORY" if perms.startswith("d") else "FILE",
+                    "pathSuffix": full_path.rsplit("/", 1)[-1],
+                }
+            )
+        return entries
+
+    def count_lines(self, hdfs_path: str) -> int:
+        proc = self._run(["-cat", hdfs_path])
+        text = proc.stdout.decode("utf-8")
         return sum(1 for line in text.splitlines() if line.strip())
 
 
