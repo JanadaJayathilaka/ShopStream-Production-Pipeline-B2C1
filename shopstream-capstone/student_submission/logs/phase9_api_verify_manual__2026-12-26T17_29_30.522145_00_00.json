@@ -1,0 +1,51 @@
+{
+  "run_id": "manual__2026-12-26T17:29:30.522145+00:00",
+  "checked_at_utc": "2026-12-26T17:29:41.628188+00:00",
+  "mode": "fastapi_testclient",
+  "published_generation": "gen_20261226_165102",
+  "hbase_row_counts": {
+    "sales_daily": 280,
+    "customer_summary": 280,
+    "category_monthly": 50
+  },
+  "checks": {
+    "health": {
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "data_generation": "gen_20261226_165102"
+      }
+    },
+    "daily_sales_200": {
+      "status": 200,
+      "body": {
+        "date": "2026-01-01",
+        "orders_count": 2,
+        "units_sold": 17,
+        "net_revenue": "3189.40"
+      }
+    },
+    "customer_summary_200": {
+      "status": 200,
+      "body": {
+        "customer_id": "C00001",
+        "customer_name": "Customer 001",
+        "orders_count": 3,
+        "units_purchased": 14,
+        "lifetime_value": "3869.34"
+      }
+    },
+    "monthly_categories_200": {
+      "status": 200,
+      "count": 5
+    },
+    "daily_sales_400": {
+      "status": 400
+    },
+    "daily_sales_404": {
+      "status": 404
+    }
+  },
+  "duration_sec": 3.905,
+  "status": "PASS"
+}

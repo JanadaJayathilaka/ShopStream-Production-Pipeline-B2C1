@@ -1,0 +1,39 @@
+{
+  "run_id": "manual__2026-12-26T13:20:24.165290+00:00",
+  "checked_at_utc": "2026-12-26T13:24:54.015700+00:00",
+  "duration_sec": 143.862,
+  "status": "PASS",
+  "reconciliation": {
+    "customers": {
+      "postgres": 300,
+      "hdfs": 300,
+      "shopstream_src": 300,
+      "shopstream_bronze": 300
+    },
+    "products": {
+      "postgres": 60,
+      "hdfs": 60,
+      "shopstream_src": 60,
+      "shopstream_bronze": 60
+    },
+    "orders": {
+      "postgres": 1000,
+      "hdfs": 1000,
+      "shopstream_src": 1000,
+      "shopstream_bronze": 1000
+    },
+    "order_items": {
+      "postgres": 2538,
+      "hdfs": 2538,
+      "shopstream_src": 2538,
+      "shopstream_bronze": 2538
+    },
+    "payments": {
+      "postgres": 915,
+      "hdfs": 915,
+      "shopstream_src": 915,
+      "shopstream_bronze": 915
+    }
+  },
+  "mismatches": []
+}

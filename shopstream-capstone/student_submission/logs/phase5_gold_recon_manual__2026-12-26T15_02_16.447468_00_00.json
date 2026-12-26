@@ -1,0 +1,27 @@
+{
+  "run_id": "manual__2026-12-26T15:02:16.447468+00:00",
+  "checked_at_utc": "2026-12-26T15:05:48.892650+00:00",
+  "duration_sec": 99.413,
+  "status": "PASS",
+  "postgres_reference": {
+    "completed_paid_orders": 853,
+    "fact_sales_rows": 2173,
+    "net_revenue": "1377037.23"
+  },
+  "hive_gold_metrics": {
+    "dim_customer_rows": 300,
+    "dim_product_rows": 60,
+    "dim_date_rows": 285,
+    "fact_sales_rows": 2173,
+    "fact_distinct_items": 2173,
+    "fact_distinct_orders": 853,
+    "fact_net_revenue": "1377037.23",
+    "orphan_customers": 0,
+    "orphan_products": 0,
+    "orphan_dates": 0,
+    "invalid_order_status": 0,
+    "unpaid_orders": 0,
+    "duplicate_order_items": 0
+  },
+  "failures": []
+}

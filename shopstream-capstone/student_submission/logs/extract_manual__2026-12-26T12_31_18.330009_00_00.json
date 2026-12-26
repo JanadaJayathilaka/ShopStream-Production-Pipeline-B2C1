@@ -1,0 +1,54 @@
+{
+  "run_id": "manual__2026-12-26T12:31:18.330009+00:00",
+  "completed_at_utc": "2026-12-26T13:17:52.179036+00:00",
+  "status": "SUCCESS",
+  "extract_duration_sec": 47.392,
+  "publish_duration_sec": 66.822,
+  "tables": {
+    "customers": {
+      "pg_rows": 300,
+      "bytes": 18904,
+      "staging_path": "/shopstream/staging/manual__2026-12-26T12_31_18.330009_00_00/customers/part-00000.csv",
+      "duration_sec": 6.866,
+      "staging_hdfs_rows": 300,
+      "landing_path": "/shopstream/landing/customers/part-00000.csv",
+      "landing_hdfs_rows": 300
+    },
+    "products": {
+      "pg_rows": 60,
+      "bytes": 2366,
+      "staging_path": "/shopstream/staging/manual__2026-12-26T12_31_18.330009_00_00/products/part-00000.csv",
+      "duration_sec": 8.454,
+      "staging_hdfs_rows": 60,
+      "landing_path": "/shopstream/landing/products/part-00000.csv",
+      "landing_hdfs_rows": 60
+    },
+    "orders": {
+      "pg_rows": 1000,
+      "bytes": 35876,
+      "staging_path": "/shopstream/staging/manual__2026-12-26T12_31_18.330009_00_00/orders/part-00000.csv",
+      "duration_sec": 7.107,
+      "staging_hdfs_rows": 1000,
+      "landing_path": "/shopstream/landing/orders/part-00000.csv",
+      "landing_hdfs_rows": 1000
+    },
+    "order_items": {
+      "pg_rows": 2538,
+      "bytes": 117500,
+      "staging_path": "/shopstream/staging/manual__2026-12-26T12_31_18.330009_00_00/order_items/part-00000.csv",
+      "duration_sec": 5.685,
+      "staging_hdfs_rows": 2538,
+      "landing_path": "/shopstream/landing/order_items/part-00000.csv",
+      "landing_hdfs_rows": 2538
+    },
+    "payments": {
+      "pg_rows": 915,
+      "bytes": 37214,
+      "staging_path": "/shopstream/staging/manual__2026-12-26T12_31_18.330009_00_00/payments/part-00000.csv",
+      "duration_sec": 5.273,
+      "staging_hdfs_rows": 915,
+      "landing_path": "/shopstream/landing/payments/part-00000.csv",
+      "landing_hdfs_rows": 915
+    }
+  }
+}

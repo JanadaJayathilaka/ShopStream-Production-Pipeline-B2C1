@@ -1,0 +1,158 @@
+{
+  "run_id": "manual__2026-12-26T13:27:26.578316+00:00",
+  "checked_at_utc": "2026-12-26T13:30:22.286294+00:00",
+  "duration_sec": 103.164,
+  "status": "PASS",
+  "reconciliation": {
+    "customers": {
+      "bronze_rows": 300,
+      "silver_rows": 300,
+      "distinct_pks": 300,
+      "duplicate_keys": 0,
+      "rejected_rows": 0,
+      "columns": [
+        {
+          "column": "customer_id",
+          "type": "string"
+        },
+        {
+          "column": "customer_name",
+          "type": "string"
+        },
+        {
+          "column": "email",
+          "type": "string"
+        },
+        {
+          "column": "city",
+          "type": "string"
+        },
+        {
+          "column": "created_date",
+          "type": "date"
+        }
+      ]
+    },
+    "products": {
+      "bronze_rows": 60,
+      "silver_rows": 60,
+      "distinct_pks": 60,
+      "duplicate_keys": 0,
+      "rejected_rows": 0,
+      "columns": [
+        {
+          "column": "product_id",
+          "type": "string"
+        },
+        {
+          "column": "product_name",
+          "type": "string"
+        },
+        {
+          "column": "category",
+          "type": "string"
+        },
+        {
+          "column": "list_price",
+          "type": "decimal(18"
+        },
+        {
+          "column": "product_status",
+          "type": "string"
+        }
+      ]
+    },
+    "orders": {
+      "bronze_rows": 1000,
+      "silver_rows": 1000,
+      "distinct_pks": 1000,
+      "duplicate_keys": 0,
+      "rejected_rows": 0,
+      "columns": [
+        {
+          "column": "order_id",
+          "type": "string"
+        },
+        {
+          "column": "customer_id",
+          "type": "string"
+        },
+        {
+          "column": "order_date",
+          "type": "date"
+        },
+        {
+          "column": "order_status",
+          "type": "string"
+        }
+      ]
+    },
+    "order_items": {
+      "bronze_rows": 2538,
+      "silver_rows": 2538,
+      "distinct_pks": 2538,
+      "duplicate_keys": 0,
+      "rejected_rows": 0,
+      "columns": [
+        {
+          "column": "order_item_id",
+          "type": "string"
+        },
+        {
+          "column": "order_id",
+          "type": "string"
+        },
+        {
+          "column": "product_id",
+          "type": "string"
+        },
+        {
+          "column": "quantity",
+          "type": "int"
+        },
+        {
+          "column": "unit_price",
+          "type": "decimal(18"
+        },
+        {
+          "column": "discount_pct",
+          "type": "decimal(5"
+        },
+        {
+          "column": "net_amount",
+          "type": "decimal(18"
+        }
+      ]
+    },
+    "payments": {
+      "bronze_rows": 915,
+      "silver_rows": 915,
+      "distinct_pks": 915,
+      "duplicate_keys": 0,
+      "rejected_rows": 0,
+      "columns": [
+        {
+          "column": "payment_id",
+          "type": "string"
+        },
+        {
+          "column": "order_id",
+          "type": "string"
+        },
+        {
+          "column": "amount",
+          "type": "decimal(18"
+        },
+        {
+          "column": "payment_date",
+          "type": "date"
+        },
+        {
+          "column": "payment_status",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "failures": []
+}

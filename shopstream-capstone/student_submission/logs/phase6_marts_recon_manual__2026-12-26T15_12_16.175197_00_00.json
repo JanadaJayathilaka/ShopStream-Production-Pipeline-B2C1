@@ -1,0 +1,20 @@
+{
+  "run_id": "manual__2026-12-26T15:12:16.175197+00:00",
+  "checked_at_utc": "2026-12-26T15:27:50.268148+00:00",
+  "duration_sec": 304.308,
+  "status": "PASS",
+  "mart_metrics": {
+    "daily_sales_rows": 280,
+    "monthly_category_sales_rows": 50,
+    "customer_summary_rows": 280,
+    "fact_net_revenue": "1377037.23",
+    "daily_sales_revenue": "1377037.23",
+    "monthly_category_revenue": "1377037.23",
+    "customer_summary_revenue": "1377037.23",
+    "daily_orders_diff": 0,
+    "monthly_category_orders_diff": 0,
+    "customer_orders_diff": 0,
+    "wrong_amount_rows": 0
+  },
+  "failures": []
+}

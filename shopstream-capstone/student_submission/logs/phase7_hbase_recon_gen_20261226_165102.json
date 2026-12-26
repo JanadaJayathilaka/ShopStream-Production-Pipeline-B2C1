@@ -1,0 +1,193 @@
+{
+  "run_id": "manual__2026-12-26T16:50:57.272679+00:00",
+  "generation_id": "gen_20261226_165102",
+  "checked_at_utc": "2026-12-26T16:54:21.334586+00:00",
+  "duration_sec": 39.787,
+  "status": "PASS",
+  "bulkload": {
+    "generation_id": "gen_20261226_165102",
+    "bulkload_duration_sec": 91.893,
+    "tables": {
+      "sales_daily": {
+        "hbase_table": "sales_daily__gen_20261226_165102",
+        "hfile_output_dir": "/shopstream/hfiles/gen_20261226_165102/sales_daily",
+        "duration_sec": 17.806,
+        "status": "BULK_LOADED"
+      },
+      "customer_summary": {
+        "hbase_table": "customer_summary__gen_20261226_165102",
+        "hfile_output_dir": "/shopstream/hfiles/gen_20261226_165102/customer_summary",
+        "duration_sec": 23.192,
+        "status": "BULK_LOADED"
+      },
+      "category_monthly": {
+        "hbase_table": "category_monthly__gen_20261226_165102",
+        "hfile_output_dir": "/shopstream/hfiles/gen_20261226_165102/category_monthly",
+        "duration_sec": 18.511,
+        "status": "BULK_LOADED"
+      }
+    }
+  },
+  "reconciliation": {
+    "sales_daily": {
+      "hbase_table": "sales_daily__gen_20261226_165102",
+      "hive_rows": 280,
+      "hbase_rows": 280,
+      "hive_total_revenue": "1377037.23",
+      "hbase_total_revenue": "1377037.23",
+      "sample_checks": [
+        {
+          "row_key": "2026-01-01",
+          "expected": {
+            "m:orders_count": "2",
+            "m:units_sold": "17",
+            "m:net_revenue": "3189.40"
+          },
+          "actual": {
+            "m:net_revenue": "3189.40",
+            "m:orders_count": "2",
+            "m:units_sold": "17"
+          },
+          "matched": true
+        },
+        {
+          "row_key": "2026-06-03",
+          "expected": {
+            "m:orders_count": "2",
+            "m:units_sold": "5",
+            "m:net_revenue": "1076.77"
+          },
+          "actual": {
+            "m:net_revenue": "1076.77",
+            "m:orders_count": "2",
+            "m:units_sold": "5"
+          },
+          "matched": true
+        },
+        {
+          "row_key": "2026-10-28",
+          "expected": {
+            "m:orders_count": "3",
+            "m:units_sold": "27",
+            "m:net_revenue": "5235.38"
+          },
+          "actual": {
+            "m:net_revenue": "5235.38",
+            "m:orders_count": "3",
+            "m:units_sold": "27"
+          },
+          "matched": true
+        }
+      ]
+    },
+    "customer_summary": {
+      "hbase_table": "customer_summary__gen_20261226_165102",
+      "hive_rows": 280,
+      "hbase_rows": 280,
+      "hive_total_revenue": "1377037.23",
+      "hbase_total_revenue": "1377037.23",
+      "sample_checks": [
+        {
+          "row_key": "C00001",
+          "expected": {
+            "p:customer_name": "Customer 001",
+            "m:orders_count": "3",
+            "m:units_purchased": "14",
+            "m:lifetime_value": "3869.34"
+          },
+          "actual": {
+            "m:lifetime_value": "3869.34",
+            "m:orders_count": "3",
+            "m:units_purchased": "14",
+            "p:customer_name": "Customer 001"
+          },
+          "matched": true
+        },
+        {
+          "row_key": "C00150",
+          "expected": {
+            "p:customer_name": "Customer 150",
+            "m:orders_count": "4",
+            "m:units_purchased": "24",
+            "m:lifetime_value": "5983.15"
+          },
+          "actual": {
+            "m:lifetime_value": "5983.15",
+            "m:orders_count": "4",
+            "m:units_purchased": "24",
+            "p:customer_name": "Customer 150"
+          },
+          "matched": true
+        },
+        {
+          "row_key": "C00300",
+          "expected": {
+            "p:customer_name": "Customer 300",
+            "m:orders_count": "3",
+            "m:units_purchased": "13",
+            "m:lifetime_value": "3601.45"
+          },
+          "actual": {
+            "m:lifetime_value": "3601.45",
+            "m:orders_count": "3",
+            "m:units_purchased": "13",
+            "p:customer_name": "Customer 300"
+          },
+          "matched": true
+        }
+      ]
+    },
+    "category_monthly": {
+      "hbase_table": "category_monthly__gen_20261226_165102",
+      "hive_rows": 50,
+      "hbase_rows": 50,
+      "hive_total_revenue": "1377037.23",
+      "hbase_total_revenue": "1377037.23",
+      "sample_checks": [
+        {
+          "row_key": "2026-01#Books",
+          "expected": {
+            "m:orders_count": "23",
+            "m:units_sold": "66",
+            "m:net_revenue": "18698.84"
+          },
+          "actual": {
+            "m:net_revenue": "18698.84",
+            "m:orders_count": "23",
+            "m:units_sold": "66"
+          },
+          "matched": true
+        },
+        {
+          "row_key": "2026-06#Books",
+          "expected": {
+            "m:orders_count": "43",
+            "m:units_sold": "126",
+            "m:net_revenue": "33839.06"
+          },
+          "actual": {
+            "m:net_revenue": "33839.06",
+            "m:orders_count": "43",
+            "m:units_sold": "126"
+          },
+          "matched": true
+        },
+        {
+          "row_key": "2026-10#Sports",
+          "expected": {
+            "m:orders_count": "39",
+            "m:units_sold": "119",
+            "m:net_revenue": "27920.97"
+          },
+          "actual": {
+            "m:net_revenue": "27920.97",
+            "m:orders_count": "39",
+            "m:units_sold": "119"
+          },
+          "matched": true
+        }
+      ]
+    }
+  },
+  "failures": []
+}
